@@ -233,7 +233,7 @@ html,body{
 }
 .footerDoctors__line{ margin-top:2px; }
 
-.printValue{display:none}
+.printValue,.printEcog{display:none}
 
 @media print{
   @page{size:A4 portrait; margin:12mm}
@@ -330,4 +330,14 @@ html,body{
   .vitals th:nth-child(2),.vitals th:last-child{width:8%}
   .vitals th:nth-child(5){width:12%}
   .ecogWrap{min-width:0}
+  .printReady .printEcog{
+    display:block;
+    margin:0;
+    padding:1mm 1.5mm;
+    border:1px solid #aaa;
+    border-top:0;
+    font-size:10pt;
+    overflow-wrap:anywhere;
+  }
+  .printEcog strong{margin-right:1mm}
 }

@@ -299,7 +299,34 @@ function bindPrint(){
   document.body.classList.add("printReady");
 
   const updatePrintValues = ()=>printableFields.forEach(updateValue=>updateValue());
-  window.addEventListener("beforeprint", updatePrintValues);
+  const printStyles = $("#printStyles");
+  const page = $(".printPage");
+  const sheet = $(".printSheet");
+
+  window.addEventListener("beforeprint", ()=>{
+    updatePrintValues();
+    // The browser can fire beforeprint before it activates print media.
+    printStyles.media = "all";
+    try {
+      const padding = getComputedStyle(page);
+      const available = page.clientHeight - parseFloat(padding.paddingTop) - parseFloat(padding.paddingBottom);
+      sheet.style.removeProperty("--print-scale");
+      if(sheet.getBoundingClientRect().height > available){
+        let lower = 0;
+        let upper = 1;
+        for(let step = 0; step < 12; step++){
+          const candidate = (lower + upper) / 2;
+          sheet.style.setProperty("--print-scale", candidate);
+          if(sheet.getBoundingClientRect().height <= available) lower = candidate;
+          else upper = candidate;
+        }
+        sheet.style.setProperty("--print-scale", lower || upper);
+      }
+    } finally {
+      printStyles.media = "print";
+    }
+  });
+  window.addEventListener("afterprint", ()=>sheet.style.removeProperty("--print-scale"));
   $("#btnPrint").addEventListener("click", ()=>{
     updatePrintValues();
     window.print();

@@ -317,24 +317,28 @@ html,body{
     width:100%;
     min-width:0;
     table-layout:fixed;
-    border-collapse:collapse;
+    border-collapse:separate;
+    border-spacing:0;
+    border:1px solid #777;
     border-radius:0;
     font-size:9.5pt;
   }
   .vitals th,.vitals td{
     padding:1.1mm .7mm;
-    border:1px solid #aaa;
+    border:0;
+    border-right:1px solid #aaa;
+    border-bottom:1px solid #aaa;
     background:none;
     text-align:center;
   }
-  .vitals th:last-child,.vitals td:last-child{border-right:1px solid #aaa}
-  .vitals tr:last-child td{border-bottom:1px solid #aaa}
+  .vitals tr:last-child td{border-bottom:0}
   .vitals th{position:static; font-size:9pt; letter-spacing:normal}
   .vitals th:first-child{width:14%}
   .vitals th:nth-child(2){width:7%}
   .vitals th:nth-child(5){width:9%}
   .vitals th:last-child{width:26%}
   .vitals th:last-child,.vitals td:last-child{
+    border-right:0;
     text-align:left;
     padding-inline:1.5mm;
   }

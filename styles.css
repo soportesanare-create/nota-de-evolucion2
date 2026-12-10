@@ -34,8 +34,12 @@ html,body{
 }
 
 .brand{display:flex; align-items:center; gap:12px}
-.brand__logo{height:160px; width:auto}
+.brand__logo{display:block; width:210px; max-width:100%; height:auto}
 .topbar__right{display:flex; gap:10px; align-items:center}
+@media screen and (max-width:600px){
+  .topbar{flex-wrap:wrap; gap:10px}
+  .topbar__right{flex-wrap:wrap}
+}
 
 .btn{
   appearance:none;
@@ -252,7 +256,7 @@ html,body{
     background:none;
     backdrop-filter:none;
   }
-  .brand__logo{height:19mm; width:auto}
+  .brand__logo{width:53mm}
   .topbar__right,.footerNote,.panel__head .muted,.ecogPopover,.sep{display:none !important}
 
   .wrap{max-width:none; margin:0; padding:0}

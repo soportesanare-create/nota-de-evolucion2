@@ -279,25 +279,16 @@ function bindPrint(){
     const value = document.createElement("span");
     value.className = "printValue";
     control.after(value);
-    const ecogDetail = control.matches(".ecogSelect")
-      ? $(".printEcog span", control.closest(".ioCard"))
-      : null;
-
     function updateValue(){
       const captured = control.value;
       const empty = captured.trim() === "";
       const date = control.type === "date" && /^(\d{4,})-(\d{2})-(\d{2})$/.exec(captured);
       let text = captured;
       if(empty) text = control.dataset.scope ? "—" : "Sin capturar";
-      if(date) text = `${date[3]}/${date[2]}/${date[1]}`;
+      else if(date) text = `${date[3]}/${date[2]}/${date[1]}`;
+      else if(control.matches(".ecogSelect")) text = control.selectedOptions[0]?.label ?? captured;
       value.textContent = text;
       value.classList.toggle("printValue--empty", empty);
-      if(ecogDetail){
-        const option = ECOG.find(item=>item.value === captured);
-        ecogDetail.textContent = option?.desc
-          ? `${option.value} · ${option.desc}`
-          : "Sin capturar";
-      }
     }
 
     control.addEventListener("input", updateValue);

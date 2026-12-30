@@ -45,9 +45,13 @@ function bindTopFields(state){
     intencion: ["text","intencion"],
     cicloDia: ["text","cicloDia"],
     proxima: ["text","proxima"],
+    sintomasTratamiento: ["text","sintomasTratamiento"],
+    observaciones: ["text","observaciones"],
     reporte: ["text","reporte"],
-	    pronostico: ["text","pronostico"],
+    diagnosticoEvolucion: ["text","diagnosticoEvolucion"],
     realizo: ["text","realizo"],
+    cedulaMedico: ["text","cedulaMedico"],
+    firmaMedico: ["text","firmaMedico"],
   };
 
   Object.entries(map).forEach(([id, path])=>{
@@ -86,6 +90,7 @@ function downloadWord(){
   <style>
     body{font-family:Arial,Helvetica,sans-serif; color:#111;}
     h1{margin:0 0 4px; font-size:18px;}
+    h2{margin:0 0 8px; font-size:15px;}
     .meta{margin:0 0 12px; font-size:12px; color:#444;}
     .box{border:1px solid #ddd; padding:10px; margin:10px 0; border-radius:8px;}
     .lbl{font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:#666; margin-bottom:4px;}
@@ -96,10 +101,11 @@ function downloadWord(){
     th{background:#f5f5f5;}
     .muted{color:#666; font-size:11px;}
     .pre{white-space:pre-wrap;}
+    .signature{min-height:28px;border-bottom:1px solid #777;}
   </style></head>
   <body>
     <h1>Nota de evolución</h1>
-    <div class="meta">Sanaré • Centro oncológico y alta especialidad</div>
+    <div class="meta">Sanar y Esperanza SA de CV</div>
 
     <div class="box">
       <div class="row">
@@ -118,7 +124,7 @@ function downloadWord(){
     </div>
 
     <div class="box">
-      <div class="lbl">Ingreso (signos vitales)</div>
+      <h2>Nota de ingreso</h2>
       <table>
         <thead><tr>
           <th>Fecha</th><th>Hora</th><th>Peso</th><th>Talla</th><th>TA</th><th>FC</th><th>FR</th><th>SatO2</th><th>Temp</th><th>ECOG</th>
@@ -137,7 +143,7 @@ function downloadWord(){
         </tr></tbody>
       </table>
       <div style="height:10px"></div>
-      <div class="lbl">Egreso (signos vitales)</div>
+      <h2>Nota de egreso</h2>
       <table>
         <thead><tr>
           <th>Fecha</th><th>Hora</th><th>Peso</th><th>Talla</th><th>TA</th><th>FC</th><th>FR</th><th>SatO2</th><th>Temp</th><th>ECOG</th>
@@ -177,16 +183,28 @@ function downloadWord(){
       </div>
     </div>
 
-	    <div class="box">
-	      <div class="lbl">Reporte / Notas</div>
-	      <div class="pre">${escapeHtml(v("reporte"))}</div>
-	      <div style="height:10px"></div>
-	      <div class="lbl">Pronóstico</div>
-	      <div>${escapeHtml(v("pronostico"))}</div>
-	      <div style="height:10px"></div>
-	      <div class="lbl">Quién realizó</div>
-	      <div>${escapeHtml(v("realizo"))}</div>
-	    </div>
+    <div class="box">
+      <div class="row">
+        <div class="col"><div class="lbl">Síntomas</div><div class="pre">${escapeHtml(v("sintomasTratamiento"))}</div></div>
+        <div class="col"><div class="lbl">Observaciones</div><div class="pre">${escapeHtml(v("observaciones"))}</div></div>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="lbl">Reporte / Notas</div>
+      <div class="pre">${escapeHtml(v("reporte"))}</div>
+      <div style="height:10px"></div>
+      <div class="lbl">Diagnóstico</div>
+      <div class="pre">${escapeHtml(v("diagnosticoEvolucion"))}</div>
+    </div>
+
+    <div class="box">
+      <div class="lbl">Nombre, cédula y firma del médico tratante</div>
+      <table>
+        <tr><th>Nombre</th><th>Cédula profesional</th><th>Firma</th></tr>
+        <tr><td>${escapeHtml(v("realizo"))}</td><td>${escapeHtml(v("cedulaMedico"))}</td><td><div class="signature">${escapeHtml(v("firmaMedico"))}</div></td></tr>
+      </table>
+    </div>
   </body></html>`;
 
   const blob = new Blob([html], { type: "application/msword" });
@@ -284,7 +302,7 @@ function bindPrint(){
       const empty = captured.trim() === "";
       const date = control.type === "date" && /^(\d{4,})-(\d{2})-(\d{2})$/.exec(captured);
       let text = captured;
-      if(empty) text = control.dataset.scope ? "—" : "Sin capturar";
+      if(empty) text = control.id === "firmaMedico" ? "" : control.dataset.scope ? "-" : "Sin capturar";
       else if(date) text = `${date[3]}/${date[2]}/${date[1]}`;
       else if(control.matches(".ecogSelect")) text = control.selectedOptions[0]?.label ?? captured;
       value.textContent = text;
@@ -300,33 +318,81 @@ function bindPrint(){
 
   const updatePrintValues = ()=>printableFields.forEach(updateValue=>updateValue());
   const printStyles = $("#printStyles");
-  const page = $(".printPage");
-  const sheet = $(".printSheet");
+  const originalPage = $(".printPage");
+  let printOutput;
+
+  function createPrintPage(section){
+    const page = originalPage.cloneNode(true);
+    const heading = $(".card__head", page);
+    const vitals = $(".ioGrid", page);
+    const titles = {
+      general: "Nota de evolución",
+      ingreso: "Nota de ingreso",
+      egreso: "Nota de egreso"
+    };
+    $(".card__title", heading).textContent = titles[section];
+    page.classList.add(`printPage--${section}`);
+
+    if(section === "general"){
+      // First sheet: patient data and initial diagnosis only.
+      while(vitals.nextElementSibling) vitals.nextElementSibling.remove();
+      vitals.remove();
+    } else if(section === "ingreso"){
+      // Second sheet: admission vital signs only, with its own document title.
+      while(vitals.previousElementSibling !== heading) vitals.previousElementSibling.remove();
+      while(vitals.nextElementSibling) vitals.nextElementSibling.remove();
+      $("#egresoBlock", vitals).remove();
+      $(".panel__head", $("#ingresoBlock", vitals)).remove();
+      vitals.setAttribute("aria-label", "Ingreso");
+    } else {
+      // Third sheet: discharge vital signs and all clinical note fields.
+      while(vitals.previousElementSibling !== heading) vitals.previousElementSibling.remove();
+      $("#ingresoBlock", vitals).remove();
+      $(".panel__head", $("#egresoBlock", vitals)).remove();
+      vitals.setAttribute("aria-label", "Egreso");
+    }
+    $all("[id]", page).forEach(element=>element.removeAttribute("id"));
+    return page;
+  }
+
+  function fitPrintPage(page){
+    const sheet = $(".printSheet", page);
+    const padding = getComputedStyle(page);
+    const available = page.clientHeight - parseFloat(padding.paddingTop) - parseFloat(padding.paddingBottom);
+    if(sheet.getBoundingClientRect().height <= available) return;
+
+    let lower = 0;
+    let upper = 1;
+    for(let step = 0; step < 12; step++){
+      const candidate = (lower + upper) / 2;
+      sheet.style.setProperty("--print-scale", candidate);
+      if(sheet.getBoundingClientRect().height <= available) lower = candidate;
+      else upper = candidate;
+    }
+    sheet.style.setProperty("--print-scale", lower || upper);
+  }
 
   window.addEventListener("beforeprint", ()=>{
+    printOutput?.remove();
     updatePrintValues();
+    const pages = ["general", "ingreso", "egreso"].map(createPrintPage);
+    printOutput = document.createElement("div");
+    printOutput.className = "printOutput";
+    printOutput.append(...pages);
+    document.body.appendChild(printOutput);
+
     // The browser can fire beforeprint before it activates print media.
     printStyles.media = "all";
     try {
-      const padding = getComputedStyle(page);
-      const available = page.clientHeight - parseFloat(padding.paddingTop) - parseFloat(padding.paddingBottom);
-      sheet.style.removeProperty("--print-scale");
-      if(sheet.getBoundingClientRect().height > available){
-        let lower = 0;
-        let upper = 1;
-        for(let step = 0; step < 12; step++){
-          const candidate = (lower + upper) / 2;
-          sheet.style.setProperty("--print-scale", candidate);
-          if(sheet.getBoundingClientRect().height <= available) lower = candidate;
-          else upper = candidate;
-        }
-        sheet.style.setProperty("--print-scale", lower || upper);
-      }
+      pages.forEach(fitPrintPage);
     } finally {
       printStyles.media = "print";
     }
   });
-  window.addEventListener("afterprint", ()=>sheet.style.removeProperty("--print-scale"));
+  window.addEventListener("afterprint", ()=>{
+    printOutput?.remove();
+    printOutput = null;
+  });
   $("#btnPrint").addEventListener("click", ()=>{
     updatePrintValues();
     window.print();

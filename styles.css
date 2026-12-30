@@ -133,6 +133,14 @@ html,body{
 .field.field--mini input{
   padding:9px 10px;
 }
+.doctorHeading{
+  font-size:11px;
+  letter-spacing:.12em;
+  color:var(--muted);
+  font-weight:600;
+}
+.doctorDetails{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:880px){.doctorDetails{grid-template-columns:1fr}}
 
 /* ✅ Ingreso + Egreso juntos */
 .ioGrid{
@@ -237,4 +245,4 @@ html,body{
 }
 .footerDoctors__line{ margin-top:2px; }
 
-.printValue{display:none}
+.printValue,.printOutput{display:none}

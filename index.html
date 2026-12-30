@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Sanaré | Nota de evolución</title>
+  <title>Nota de evolución - Sanar y Esperanza SA de CV</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=7" />
-  <link id="printStyles" rel="stylesheet" href="print.css" media="print" />
+  <link rel="stylesheet" href="styles.css?v=nota-clinica-2" />
+  <link id="printStyles" rel="stylesheet" href="print.css?v=nota-clinica-4" media="print" />
 </head>
 <body>
 
@@ -16,7 +16,7 @@
   <div class="printSheet">
   <header class="topbar">
     <div class="brand">
-      <img class="brand__logo" src="assets/logo-sanare.png?v=2" width="1600" height="466" alt="Sanaré · Sanar y Esperanza S.A. de C.V." />
+      <img class="brand__logo" src="assets/logo-sanare.png?v=marca-2026" width="1600" height="466" alt="Sanar y Esperanza SA de CV" />
     </div>
     <div class="topbar__right">
       <button class="btn btn--ghost" id="btnReset" type="button" title="Limpiar datos">Limpiar</button>
@@ -29,7 +29,7 @@
     <section class="card">
       <div class="card__head">
         <h1 class="card__title">Nota de evolución</h1>
-        <div class="card__meta">Centro oncológico y alta especialidad</div>
+        <div class="card__meta">Sanar y Esperanza SA de CV</div>
       </div>
 
       <div class="grid grid--3">
@@ -78,7 +78,7 @@
       <section class="ioGrid" aria-label="Ingreso y egreso">
       <div class="ioCard" id="ingresoBlock">
         <div class="panel__head">
-          <h2>Ingreso</h2>
+          <h2>Nota de ingreso</h2>
           <p class="muted">Campos editables. Se guardan automáticamente en este navegador.</p>
         </div>
 
@@ -120,7 +120,7 @@
 
       <div class="ioCard" id="egresoBlock">
         <div class="panel__head">
-          <h2>Egreso</h2>
+          <h2>Nota de egreso</h2>
           <p class="muted">Campos editables. Se guardan automáticamente en este navegador.</p>
         </div>
 
@@ -197,6 +197,17 @@
         </div>
       </div>
 
+      <div class="grid grid--2">
+        <div class="field">
+          <label for="sintomasTratamiento">SÍNTOMAS</label>
+          <textarea id="sintomasTratamiento" rows="4" placeholder="Escribe aquí..."></textarea>
+        </div>
+        <div class="field">
+          <label for="observaciones">OBSERVACIONES</label>
+          <textarea id="observaciones" rows="4" placeholder="Escribe aquí..."></textarea>
+        </div>
+      </div>
+
       <div class="grid grid--1">
         <div class="field">
           <label>REPORTE / NOTAS</label>
@@ -206,18 +217,34 @@
 
       <div class="grid grid--1">
         <div class="field">
-          <label>PRONÓSTICO</label>
-          <textarea id="pronostico" rows="4" placeholder="Escribe aquí..."></textarea>
+          <label for="diagnosticoEvolucion">DIAGNÓSTICO</label>
+          <textarea id="diagnosticoEvolucion" rows="4" placeholder="Escribe aquí..."></textarea>
         </div>
+      </div>
+
+      <div class="grid grid--1">
         <div class="field">
-          <label>¿Quién realizó?</label>
-          <textarea id="realizo" rows="2" placeholder="Ej. Nombre"></textarea>
+          <div class="doctorHeading">NOMBRE, CÉDULA Y FIRMA DEL MÉDICO TRATANTE</div>
+          <div class="subgrid doctorDetails">
+            <div class="field field--mini">
+              <label for="realizo">NOMBRE</label>
+              <input id="realizo" placeholder="Nombre completo del médico" />
+            </div>
+            <div class="field field--mini">
+              <label for="cedulaMedico">CÉDULA PROFESIONAL</label>
+              <input id="cedulaMedico" placeholder="Número de cédula" />
+            </div>
+            <div class="field field--mini field--signature">
+              <label for="firmaMedico">FIRMA</label>
+              <input id="firmaMedico" placeholder="Opcional / firma manuscrita" />
+            </div>
+          </div>
         </div>
       </div>
 
       <div class="footerNote">
         <span class="dot"></span>
-        <span>Sanaré • Formato editable para ingreso/egreso (ECOG incluido)</span>
+        <span>Sanar y Esperanza SA de CV · Formato editable para ingreso/egreso (ECOG incluido)</span>
       </div>
 
       
@@ -226,6 +253,6 @@
 
   </div>
   </div>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=nota-clinica-5"></script>
 </body>
 </html>

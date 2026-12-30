@@ -1,5 +1,18 @@
 @page{size:A4 portrait; margin:0}
 
+.printOutput{display:block}
+body:has(> .printOutput) > .printPage{display:none}
+.printOutput > .printPage{
+  display:block;
+  box-sizing:border-box;
+  break-inside:avoid;
+  page-break-inside:avoid;
+}
+.printOutput > .printPage + .printPage{
+  break-before:page;
+  page-break-before:always;
+}
+
 html,body{
   margin:0;
   padding:0;
@@ -55,6 +68,13 @@ html,body{
   letter-spacing:.02em;
   break-after:avoid;
 }
+.doctorHeading{
+  color:#333;
+  font-size:8.5pt;
+  font-weight:700;
+  letter-spacing:.02em;
+}
+.doctorDetails{grid-template-columns:repeat(3,minmax(0,1fr))}
 
 .printReady .field :is(input,select,textarea),
 .printReady .vitals :is(input,select){display:none}
@@ -67,6 +87,10 @@ html,body{
   widows:2;
 }
 .printReady .field .printValue--empty{color:#555; font-size:9pt; font-style:italic}
+.printReady .field--signature .printValue{
+  min-height:9mm;
+  border-bottom:1px solid #777;
+}
 
 /* Let note fields grow to fit their full text. */
 .grid:has(textarea){display:block}
